@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مستخرج الأنشطة التجارية | Business Finder</title>
+<meta name="description" content="ابحث عن أي نشاط تجاري في مصر واحصل على الاسم والعنوان والتليفون والموقع وروابط السوشيال. بيانات OpenStreetMap المفتوحة.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0b0d12;--card:#131722;--card2:#181d2b;--line:#252b3d;--tx:#eef1f8;--mu:#8b93ab;--ac:#4f8cff;--ac2:#7c5cff;--ok:#2ecc8f;--warn:#f5b942}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#1b2450 0,transparent 60%),radial-gradient(700px 400px at -10% 10%,#2a1b50 0,transparent 55%),var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;min-height:100vh;line-height:1.55}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 14px 80px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;box-shadow:0 8px 24px #4f8cff40}
+.logo svg{width:24px;height:24px}
+h1{font-size:19px;margin:0}
+header p{margin:0;color:var(--mu);font-size:12.5px}
+.panel{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 40px #0006}
+.grid{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin:0 2px 5px}
+input,select{width:100%;background:#0e121b;border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:13px 14px;font:inherit;font-size:15px;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px #4f8cff30}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;color:var(--tx);transition:.15s}
+.go{background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:700;padding:0 26px;font-size:15px;align-self:end;height:48px;box-shadow:0 8px 22px #4f8cff40}
+.go:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.go:disabled{opacity:.6;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chip{background:#0e121b;border:1px solid var(--line);color:var(--mu);padding:7px 12px;border-radius:999px;font-size:13px}
+.chip:hover,.chip.on{border-color:var(--ac);color:var(--tx);background:#4f8cff1c}
+.sub{font-size:12px;color:var(--mu);margin:12px 2px 6px}
+#status{margin:16px 2px;color:var(--mu);font-size:14px;min-height:22px}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px;display:none}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:.3s}
+.tools{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}
+.tools.show{display:flex}
+.seg{display:flex;background:#0e121b;border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{background:none;padding:8px 14px;color:var(--mu);font-size:13px;border-radius:9px}
+.seg button.on{background:var(--ac);color:#fff}
+.btn{background:var(--card2);border:1px solid var(--line);padding:9px 14px;font-size:13px;color:var(--tx)}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:#2ecc8f1f;border-color:#2ecc8f66;color:#7ff0c1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:11.5px;color:var(--mu)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.item{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:in .3s both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.item h3{margin:0;font-size:16px}
+.item .meta{font-size:12.5px;color:var(--mu)}
+.row{display:flex;align-items:center;gap:8px;font-size:13.5px;flex-wrap:wrap}
+.row .k{color:var(--mu);font-size:12px;min-width:50px}
+.ltr{direction:ltr;unicode-bidi:embed;display:inline-block}
+.mini{background:#0e121b;border:1px solid var(--line);padding:4px 9px;border-radius:8px;font-size:12px;color:var(--tx);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.mini:hover{border-color:var(--ac)}
+.mini.wa{border-color:#25d36666;color:#6fe8a0}
+.soc{display:flex;flex-wrap:wrap;gap:6px}
+.soc a{font-size:12px;padding:4px 10px;border-radius:999px;background:#4f8cff1a;border:1px solid #4f8cff44;color:#a9c7ff;text-decoration:none}
+.na{color:#5d6580;font-size:13px}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13.5px}
+th{background:#0e121b;position:sticky;top:0;text-align:right;padding:11px 12px;color:var(--mu);font-weight:600;cursor:pointer;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#ffffff06}
+#map{height:62vh;border-radius:16px;border:1px solid var(--line);display:none}
+.notes{margin-top:26px;font-size:12.5px;color:var(--mu)}
+.notes details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.notes summary{cursor:pointer;color:var(--tx);font-weight:600}
+.notes li{margin:5px 0}
+.saved{display:flex;gap:6px;flex-wrap:wrap}
+.saved .chip button{background:none;color:var(--mu);padding:0 0 0 6px;font-size:14px}
+.tg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.tg label{display:flex;align-items:center;gap:6px;margin:0;color:var(--tx);font-size:13px}
+.tg input{width:auto;accent-color:var(--ac)}
+.empty{text-align:center;padding:40px 10px;color:var(--mu)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1d2438;border:1px solid var(--ac);padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:999}
+.toast.show{opacity:1}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.go{height:50px}.stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><circle cx="11" cy="11" r="2.2" fill="#fff"/></svg></div>
+ <div><h1>مستخرج الأنشطة التجارية</h1><p>اكتب النشاط والمدينة واحصل على بيانات التواصل في ثواني</p></div>
+</header>
+
+<div class="panel">
+ <form id="f" class="grid" autocomplete="off">
+  <div><label for="type">نوع النشاط</label><input id="type" list="types" placeholder="مثال: كافيهات، صيدليات، مطاعم، جيم" required><datalist id="types"></datalist></div>
+  <div><label for="city">المدينة أو المحافظة</label><input id="city" list="cities" placeholder="مثال: طنطا" required><datalist id="cities"></datalist></div>
+  <button class="go" id="go" type="submit">ابحث</button>
+ </form>
+ <div class="chips" id="quick"></div>
+ <div class="tg">
+  <label><input type="checkbox" id="oNamed" checked> المسمّاة فقط</label>
+  <label><input type="checkbox" id="oEnrich" checked> كمّل الروابط من مواقعهم تلقائياً</label>
+ </div>
+ <div class="sub" id="savedT" style="display:none">عمليات بحث محفوظة</div>
+ <div class="saved" id="saved"></div>
+</div>
+
+<div id="status"></div>
+<div class="bar" id="bar"><i id="barI"></i></div>
+
+<div class="tools" id="tools">
+ <div class="seg" id="seg"><button data-v="cards" class="on">بطاقات</button><button data-v="table">جدول</button><button data-v="map">خريطة</button></div>
+ <div class="chips" style="margin:0" id="filters">
+  <button class="chip" data-f="phone">له تليفون</button>
+  <button class="chip" data-f="web">له موقع</button>
+  <button class="chip" data-f="soc">له سوشيال</button>
+  <button class="chip" data-f="wa">واتساب</button>
+ </div>
+ <input id="q" placeholder="بحث داخل النتائج" style="width:170px;padding:9px 12px;font-size:13px">
+ <button class="btn" id="bEnrich">كمّل الروابط من المواقع</button>
+ <button class="btn" id="bSave">حفظ البحث</button>
+ <button class="btn pri" id="bCsv">CSV</button>
+ <button class="btn pri" id="bXls">Excel</button>
+</div>
+
+<div class="stats" id="stats" style="display:none"></div>
+<div id="out"></div>
+<div id="map"></div>
+
+<div class="notes">
+ <details open><summary>مصدر البيانات وحدودها</summary>
+  <ul>
+   <li>البيانات من <b>OpenStreetMap</b> (قاعدة مفتوحة عبر Overpass API) وتحديد المدن عبر Nominatim. مجانية وقانونية ومن غير مفتاح.</li>
+   <li>ده <b>مش</b> سحب من جوجل ماب. التغطية في مصر متفاوتة: بعض الأنشطة فيها تليفونات وكتير مفيهاش، وده بيتحسّن مع الوقت.</li>
+   <li>روابط السوشيال بتتجمع من بيانات OSM ومن الموقع الرسمي للنشاط لو موجود (قراءة الصفحة العامة فقط عبر وسيط مجاني، ممكن يفشل مع بعض المواقع).</li>
+   <li>التطبيق <b>لا يتواصل مع أي حد</b>. أزرار واتساب والاتصال بتفتح تطبيقك إنت وبضغطتك إنت.</li>
+   <li>لا نحتفظ بأي بيانات على سيرفر: الحفظ والبحث بيتم في متصفحك فقط.</li>
+   <li>استخدم البيانات مع احترام الخصوصية وقوانين الاتصال التسويقي.</li>
+  </ul>
+ </details>
+ <p style="text-align:center">© مساهمو OpenStreetMap (ODbL) · الخرائط: OSM · Leaflet</p>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const norm=s=>(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+const T=(k,v)=>`["${k}"="${v}"]`;
+const TYPES=[
+ {n:'كافيهات',k:['كافيه','كافي','قهوه','مقهي','cafe','coffee'],q:[T('amenity','cafe')]},
+ {n:'مطاعم',k:['مطعم','مطاعم','restaurant'],q:[T('amenity','restaurant')]},
+ {n:'وجبات سريعة',k:['وجبات سريعه','فاست فود','برجر','fast'],q:[T('amenity','fast_food')]},
+ {n:'صيدليات',k:['صيدلي','pharmac'],q:[T('amenity','pharmacy')]},
+ {n:'عيادات',k:['عياده','عيادات','دكتور','طبيب','clinic','doctor'],q:[T('amenity','clinic'),T('amenity','doctors'),T('healthcare','doctor')]},
+ {n:'مستشفيات',k:['مستشفي','hospital'],q:[T('amenity','hospital')]},
+ {n:'أسنان',k:['اسنان','dentist'],q:[T('amenity','dentist'),T('healthcare','dentist')]},
+ {n:'معامل تحاليل',k:['معمل','تحاليل','laborator'],q:[T('healthcare','laboratory'),T('healthcare','centre')]},
+ {n:'جيم ونوادي رياضية',k:['جيم','نادي رياضي','fitness','gym'],q:[T('leisure','fitness_centre'),T('leisure','sports_centre')]},
+ {n:'فنادق',k:['فندق','فنادق','hotel'],q:[T('tourism','hotel'),T('tourism','hostel'),T('tourism','guest_house')]},
+ {n:'سوبر ماركت',k:['سوبر','ماركت','بقاله','hypermarket','supermarket'],q:[T('shop','supermarket'),T('shop','convenience'),T('shop','greengrocer')]},
+ {n:'مخابز',k:['مخبز','مخابز','فرن','bakery'],q:[T('shop','bakery')]},
+ {n:'حلويات',k:['حلوي','حلويات','pastry','sweets'],q:[T('shop','pastry'),T('shop','confectionery')]},
+ {n:'ملابس',k:['ملابس','هدوم','محل ملابس','clothes','boutique'],q:[T('shop','clothes'),T('shop','boutique')]},
+ {n:'أحذية',k:['احذيه','جزم','shoes'],q:[T('shop','shoes')]},
+ {n:'موبايلات وإلكترونيات',k:['موبايل','الكترون','mobile','electronic'],q:[T('shop','mobile_phone'),T('shop','electronics'),T('shop','computer')]},
+ {n:'أثاث',k:['اثاث','فرش','furniture'],q:[T('shop','furniture')]},
+ {n:'كوافير وصالونات',k:['كوافير','صالون','حلاق','barber','hair'],q:[T('shop','hairdresser'),T('shop','beauty')]},
+ {n:'ورش سيارات',k:['ورش','ورشه','ميكانيك','car repair','mechanic'],q:[T('shop','car_repair')]},
+ {n:'معارض سيارات',k:['معرض سيارات','سيارات','car dealer'],q:[T('shop','car')]},
+ {n:'بنوك',k:['بنك','بنوك','bank'],q:[T('amenity','bank')]},
+ {n:'مدارس',k:['مدرس','مدارس','school'],q:[T('amenity','school')]},
+ {n:'حضانات',k:['حضان','kindergarten','nursery'],q:[T('amenity','kindergarten')]},
+ {n:'جامعات ومعاهد',k:['جامع','معهد','college','university'],q:[T('amenity','university'),T('amenity','college')]},
+ {n:'مراكز تدريب',k:['تدريب','سنتر','كورسات','training'],q:[T('amenity','language_school'),T('amenity','training'),T('office','educational_institution')]},
+ {n:'شركات',k:['شركه','شركات','company'],q:[T('office','company')]},
+ {n:'عقارات',k:['عقار','سمسار','real estate'],q:[T('office','estate_agent')]},
+ {n:'محامون',k:['محام','lawyer'],q:[T('office','lawyer')]},
+ {n:'محطات بنزين',k:['بنزين','محطه وقود','fuel','petrol'],q:[T('amenity','fuel')]},
+ {n:'مصانع',k:['مصنع','مصانع','factory'],q:[T('man_made','works'),T('industrial','factory')]},
+ {n:'صالات ومناسبات',k:['قاعه','قاعات','افراح','event'],q:[T('amenity','events_venue'),T('amenity','community_centre')]},
+ {n:'سياحة وسفر',k:['سياحه','سفر','travel'],q:[T('shop','travel_agency'),T('office','travel_agent')]},
+ {n:'مكتبات وقرطاسية',k:['مكتب','قرطاسيه','book','stationery'],q:[T('shop','books'),T('shop','stationery')]},
+ {n:'مغاسل ملابس',k:['مغسله','مغاسل','laundry'],q:[T('shop','laundry'),T('shop','dry_cleaning')]},
+ {n:'بصريات',k:['نظارات','بصريات','optic'],q:[T('shop','optician')]},
+ {n:'مواد بناء وأدوات',k:['مواد بناء','ادوات','hardware','دهانات'],q:[T('shop','hardware'),T('shop','doityourself'),T('shop','paint')]},
+ {n:'بيطري وحيوانات أليفة',k:['بيطري','حيوان','pet','vet'],q:[T('amenity','veterinary'),T('shop','pet')]},
+];
+const GOVS=['القاهرة','الجيزة','الإسكندرية','الغربية','طنطا','المحلة الكبرى','كفر الزيات','الدقهلية','المنصورة','الشرقية','الزقازيق','القليوبية','بنها','المنوفية','شبين الكوم','البحيرة','دمنهور','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','الغردقة','شرم الشيخ','مرسى مطروح','العاشر من رمضان','6 أكتوبر','الشيخ زايد','التجمع الخامس','مدينة نصر','المعادي'];
+$('#types').innerHTML=TYPES.map(t=>`<option value="${t.n}">`).join('');
+$('#cities').innerHTML=GOVS.map(t=>`<option value="${t}">`).join('');
+const QUICK=[['كافيهات','طنطا'],['صيدليات','المنصورة'],['مطاعم','القاهرة'],['جيم','الإسكندرية'],['عيادات','طنطا']];
+$('#quick').innerHTML=QUICK.map(([a,b])=>`<button type="button" class="chip" data-a="${a}" data-b="${b}">${a} في ${b}</button>`).join('');
+$('#quick').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;$('#type').value=c.dataset.a;$('#city').value=c.dataset.b;$('#f').requestSubmit()};
+
+let DATA=[],VIEW='cards',FIL=new Set(),QS='',MAP=null,LAYER=null,META={},ABORT=0;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)};
+const status=m=>$('#status').textContent=m;
+const bar=p=>{$('#bar').style.display=p==null?'none':'block';if(p!=null)$('#barI').style.width=p+'%'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function matchType(txt){
+ const n=norm(txt);
+ let best=null;
+ for(const t of TYPES){ if(norm(t.n)===n) return t; for(const k of t.k){ if(n.includes(norm(k))||norm(k)===n){ best=best||t; } } }
+ return best;
+}
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function overpass(q){
+ const one=async u=>{
+  const c=new AbortController();const to=setTimeout(()=>c.abort(),45000);
+  try{
+   const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:c.signal});
+   if(!r.ok) throw new Error(r.status);
+   const j=await r.json(); if(j.remark&&/timed out|out of memory/i.test(j.remark)&&!j.elements.length) throw new Error('timeout');
+   return j;
+  } finally{clearTimeout(to)}
+ };
+ try{return await Promise.any(OVP.slice(0,2).map(one))}
+ catch(e){return await one(OVP[2])}
+}
+async function geocode(city){
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=eg&accept-language=ar&q='+encodeURIComponent(city));
+ const j=await r.json();
+ if(!j.length) throw new Error('place');
+ return j.find(x=>x.osm_type==='relation')||j[0];
+}
+function areaFilter(g){
+ if(g.osm_type==='relation') return {pre:`area(${3600000000+Number(g.osm_id)})->.a;`,sel:'(area.a)'};
+ let b=g.boundingbox.map(Number);if(b[1]-b[0]<0.1)b=[b[0]-0.06,b[1]+0.06,b[2]-0.07,b[3]+0.07];return {pre:'',sel:`(${b[0].toFixed(4)},${b[2].toFixed(4)},${b[1].toFixed(4)},${b[3].toFixed(4)})`};
+}
+function buildQuery(tp,txt,a){
+ let parts;
+ if(tp) parts=tp.q.map(f=>`nwr${f}${a.sel};`);
+ else{const re=txt.replace(/[^\p{L}\p{N} ]/gu,'').trim();parts=[`nwr["name"~"${re}",i]${a.sel};`,`nwr["name:ar"~"${re}",i]${a.sel};`]}
+ return `[out:json][timeout:40];${a.pre}(${parts.join('')});out center tags 1500;`;
+}
+const SOC={facebook:/facebook\.com|fb\.com|fb\.me/i,instagram:/instagram\.com/i,whatsapp:/wa\.me|whatsapp\.com|api\.whatsapp/i,tiktok:/tiktok\.com/i,youtube:/youtube\.com|youtu\.be/i,x:/(^|\/\/|\.)(twitter|x)\.com/i,linkedin:/linkedin\.com/i,telegram:/t\.me\//i};
+function fixUrl(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u.replace(/^\/+/,'');return u}
+function tagToRec(e){
+ const t=e.tags||{};
+ const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;
+ const name=t['name:ar']||t.name||t['name:en']||t.brand||'';
+ const phones=[...new Set([t.phone,t['contact:phone'],t.mobile,t['contact:mobile']].filter(Boolean).flatMap(x=>x.split(/[;,\/]/)).map(x=>x.trim()).filter(Boolean))];
+ const addr=[t['addr:housenumber'],t['addr:street'],t['addr:suburb']||t['addr:district'],t['addr:city']].filter(Boolean).join('، ');
+ const web=fixUrl(t.website||t['contact:website']||t.url);
+ const soc={};
+ for(const k of Object.keys(SOC)){const v=t['contact:'+k]||t[k];if(v)soc[k]=/^https?:|\./.test(v)&&!/^\d+$/.test(v)?fixUrl(v):(k==='facebook'?'https://facebook.com/'+v:k==='instagram'?'https://instagram.com/'+v.replace('@',''):v)}
+ for(const v of [t.website,t['contact:website'],t.url]){ if(!v)continue; for(const [k,re] of Object.entries(SOC)) if(re.test(v)){soc[k]=fixUrl(v)} }
+ const em=t.email||t['contact:email']||'';
+ return {id:e.type[0]+e.id,name,type:t.cuisine?'':'',addr,phones,web:web&&!Object.values(soc).includes(web)?web:'',soc,email:em,lat,lon,osm:`https://www.openstreetmap.org/${e.type}/${e.id}`,hours:t.opening_hours||'',enriched:false};
+}
+$('#f').onsubmit=async ev=>{
+ ev.preventDefault();
+ const typ=$('#type').value.trim(),city=$('#city').value.trim();
+ if(!typ||!city)return;
+ await run(typ,city);
+};
+async function run(typ,city){
+ $('#go').disabled=true;ABORT++;
+ $('#out').innerHTML='';$('#tools').classList.remove('show');$('#stats').style.display='none';$('#map').style.display='none';
+ try{
+  status('جاري تحديد المكان…');bar(10);
+  const g=await geocode(city);
+  const tp=matchType(typ);
+  status(`جاري البحث عن ${tp?tp.n:'«'+typ+'»'} في ${g.display_name.split(',')[0]}… (الخوادم المجانية ساعات بتاخد لحد دقيقة)`);bar(35);
+  const j=await overpass(buildQuery(tp,typ,areaFilter(g)));
+  bar(80);
+  let arr=j.elements.map(tagToRec);
+  const total=arr.length;
+  if($('#oNamed').checked) arr=arr.filter(r=>r.name);
+  const seen=new Set();arr=arr.filter(r=>{const k=norm(r.name)+'|'+(r.lat||0).toFixed(3)+(r.lon||0).toFixed(3);if(seen.has(k))return false;seen.add(k);return true});
+  arr.sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'ar'));
+  DATA=arr;META={typ,city,place:g.display_name.split(',')[0],tp:tp&&tp.n,total};
+  FIL.clear();document.querySelectorAll('#filters .chip').forEach(c=>c.classList.remove('on'));$('#q').value='';QS='';
+  bar(null);
+  if(!arr.length){status('');$('#out').innerHTML='<div class="empty">مفيش نتائج في بيانات OpenStreetMap للبحث ده. جرّب مدينة أكبر أو اسم نشاط تاني.</div>';return}
+  status(`لقيت ${arr.length} نشاط${total>arr.length?` (${total-arr.length} من غير اسم مخفية)`:''} · ${META.place}`);
+  $('#tools').classList.add('show');
+  render();
+  if($('#oEnrich').checked) enrich();
+ }catch(e){
+  bar(null);
+  status(e.message==='place'?'مقدرتش ألاقي المكان ده. جرب اسم تاني للمدينة.':'السيرفر المجاني مشغول أو الشبكة ضعيفة. جرّب تاني بعد شوية أو اختار مدينة أصغر.');
+ }finally{$('#go').disabled=false}
+}
+const score=r=>(r.phones.length?2:0)+(r.web?2:0)+Object.keys(r.soc).length+(r.addr?1:0);
+function visible(){
+ return DATA.filter(r=>{
+  if(FIL.has('phone')&&!r.phones.length)return false;
+  if(FIL.has('web')&&!r.web)return false;
+  if(FIL.has('soc')&&!Object.keys(r.soc).length)return false;
+  if(FIL.has('wa')&&!(r.soc.whatsapp||r.phones.some(isMobile)))return false;
+  if(QS){const h=norm([r.name,r.addr,r.phones.join(' '),r.web,Object.values(r.soc).join(' ')].join(' '));if(!h.includes(QS))return false}
+  return true});
+}
+const digits=p=>p.replace(/[^\d+]/g,'');
+function intl(p){let d=p.replace(/[^\d]/g,'');if(p.trim().startsWith('+'))return d;if(d.startsWith('00'))return d.slice(2);if(d.startsWith('20')&&d.length>=11)return d;if(d.startsWith('0'))return '20'+d.slice(1);return '20'+d}
+const isMobile=p=>/^(\+?20|0)?1[0125]\d{8}$/.test(p.replace(/[\s\-()]/g,''));
+const SN={facebook:'فيسبوك',instagram:'إنستجرام',whatsapp:'واتساب',tiktok:'تيك توك',youtube:'يوتيوب',x:'X',linkedin:'لينكدإن',telegram:'تليجرام'};
+function phoneHTML(r){
+ if(!r.phones.length)return '<span class="na">—</span>';
+ return r.phones.map(p=>`<div class="row"><span class="ltr">${esc(p)}</span><button class="mini" data-copy="${esc(p)}">نسخ</button><a class="mini" href="tel:${esc(digits(p))}">اتصال</a>${isMobile(p)?`<a class="mini wa" target="_blank" rel="noopener" href="https://wa.me/${intl(p)}">واتساب</a>`:''}</div>`).join('');
+}
+function socHTML(r){
+ const k=Object.keys(r.soc);
+ const e=r.email?`<a href="mailto:${esc(r.email)}">إيميل</a>`:'';
+ if(!k.length&&!e)return '<span class="na">—</span>';
+ return '<div class="soc">'+k.map(x=>`<a target="_blank" rel="noopener" href="${esc(r.soc[x])}">${SN[x]||x}</a>`).join('')+e+'</div>';
+}
+const webHTML=r=>r.web?`<a class="mini" target="_blank" rel="noopener" href="${esc(r.web)}"><span class="ltr">${esc(r.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,32))}</span></a>`:'<span class="na">—</span>';
+function render(){
+ const v=visible();
+ const st=[[v.length,'النتائج'],[v.filter(r=>r.phones.length).length,'بتليفون'],[v.filter(r=>r.web).length,'بموقع'],[v.filter(r=>Object.keys(r.soc).length).length,'بسوشيال']];
+ $('#stats').style.display='grid';$('#stats').innerHTML=st.map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+ const out=$('#out'),map=$('#map');
+ if(VIEW==='map'){out.innerHTML='';map.style.display='block';drawMap(v);return}
+ map.style.display='none';
+ if(!v.length){out.innerHTML='<div class="empty">مفيش نتائج بالفلاتر دي.</div>';return}
+ const lim=v.slice(0,400);
+ if(VIEW==='cards'){
+  out.innerHTML='<div class="cards">'+lim.map((r,i)=>`<div class="item" style="animation-delay:${Math.min(i,12)*20}ms"><h3>${esc(r.name)}</h3><div class="meta">${esc(r.addr||'العنوان غير مسجل')}</div><div>${phoneHTML(r)}</div><div class="row"><span class="k">الموقع</span>${webHTML(r)}</div><div class="row"><span class="k">سوشيال</span>${socHTML(r)}</div><div class="row">${r.lat?`<a class="mini" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=18/${r.lat}/${r.lon}">على الخريطة</a>`:''}<a class="mini" target="_blank" rel="noopener" href="${r.osm}">مصدر OSM</a></div></div>`).join('')+'</div>';
+ }else{
+  out.innerHTML='<div class="tw"><table><thead><tr><th>#</th><th>الاسم</th><th>العنوان</th><th>التليفون</th><th>الموقع</th><th>السوشيال</th></tr></thead><tbody>'+lim.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.addr||'—')}</td><td>${phoneHTML(r)}</td><td>${webHTML(r)}</td><td>${socHTML(r)}</td></tr>`).join('')+'</tbody></table></div>';
+ }
+ if(v.length>400)out.insertAdjacentHTML('beforeend',`<div class="empty">معروض أول 400 من ${v.length}. التصدير بيشمل الكل.</div>`);
+}
+function drawMap(v){
+ if(!MAP){MAP=L.map('map',{zoomControl:true});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP)}
+ if(LAYER)LAYER.remove();
+ LAYER=L.layerGroup().addTo(MAP);const pts=[];
+ for(const r of v){if(!r.lat)continue;pts.push([r.lat,r.lon]);
+  L.circleMarker([r.lat,r.lon],{radius:7,color:'#fff',weight:1.5,fillColor:r.phones.length?'#2ecc8f':'#4f8cff',fillOpacity:.9}).addTo(LAYER).bindPopup(`<div dir="rtl"><b>${esc(r.name)}</b><br>${esc(r.addr)}<br><span dir="ltr">${esc(r.phones.join(' / '))}</span></div>`)}
+ setTimeout(()=>{MAP.invalidateSize();if(pts.length)MAP.fitBounds(pts,{padding:[30,30]})},50);
+}
+// website enrichment through free public readers (CORS), polite & capped
+const PROXIES=[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://r.jina.ai/'+u,u=>'https://corsproxy.io/?'+encodeURIComponent(u)];
+async function fetchPage(u){
+ for(const p of PROXIES){
+  try{const c=new AbortController();const to=setTimeout(()=>c.abort(),12000);const r=await fetch(p(u),{signal:c.signal});clearTimeout(to);if(r.ok){const t=await r.text();if(t&&t.length>200)return t}}catch(e){}
+ }
+ return '';
+}
+function extract(txt){
+ const out={soc:{},phones:[],email:''};
+ const urls=[...txt.matchAll(/https?:\/\/[^\s"'<>)\]\\]+/g)].map(m=>m[0].replace(/[.,;]+$/,''));
+ for(const u of urls){
+  if(/sharer|share\.php|intent\/tweet|plugins|\/tr\?|dialog|login|\.(png|jpg|jpeg|svg|css|js)(\?|$)/i.test(u))continue;
+  for(const [k,re] of Object.entries(SOC)){ if(re.test(u)&&!out.soc[k]){ if(k==='facebook'&&/facebook\.com\/(?:$|\?|tr|policies|help)/.test(u))continue; if(k==='instagram'&&/instagram\.com\/(?:$|\?|p\/|explore)/.test(u))continue; if(k==='whatsapp'&&!/wa\.me\/\+?\d|phone=|chat\//.test(u))continue; out.soc[k]=u.split('"')[0]}}
+ }
+ const em=txt.match(/[\w.+-]+@[\w-]+\.[\w.-]{2,}/g);if(em)out.email=em.find(e=>!/\.(png|jpg|svg|webp)$/i.test(e)&&!/sentry|example|wixpress/.test(e))||'';
+ const tel=[...txt.matchAll(/(?:\+?20|0)1[0125][\s\-]?\d{4}[\s\-]?\d{4}/g)].map(m=>m[0].replace(/[\s\-]/g,''));
+ out.phones=[...new Set(tel)].slice(0,2);
+ return out;
+}
+async function enrich(){
+ const my=++ABORT;
+ const list=DATA.filter(r=>r.web&&!r.enriched);
+ if(!list.length){toast('مفيش مواقع لتكملة روابطها');return}
+ const cap=list.slice(0,60);let done=0,found=0;
+ $('#bEnrich').disabled=true;
+ const worker=async()=>{
+  while(cap.length){
+   if(my!==ABORT)return;
+   const r=cap.shift();
+   const html=await fetchPage(r.web);
+   r.enriched=true;done++;
+   if(html){const x=extract(html);let add=0;
+    for(const [k,u] of Object.entries(x.soc)) if(!r.soc[k]){r.soc[k]=u;add++}
+    if(!r.email&&x.email){r.email=x.email;add++}
+    for(const p of x.phones) if(!r.phones.some(q=>intl(q)===intl(p))){r.phones.push(p);add++}
+    if(add)found++}
+   status(`بكمّل الروابط من المواقع… ${done}/${done+cap.length} · اتحسّنت ${found}`);bar(done/(done+cap.length)*100);
+  }
+ };
+ await Promise.all([worker(),worker(),worker()]);
+ if(my===ABORT){bar(null);status(`تم. اتكمّل بيانات ${found} نشاط من مواقعهم · إجمالي ${DATA.length}`);render()}
+ $('#bEnrich').disabled=false;
+}
+$('#bEnrich').onclick=()=>{DATA.forEach(r=>r.enriched=false);enrich()};
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));render()};
+$('#filters').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const f=c.dataset.f;FIL.has(f)?FIL.delete(f):FIL.add(f);c.classList.toggle('on');render()};
+$('#q').oninput=e=>{QS=norm(e.target.value);render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('اتنسخ'),()=>toast('مقدرتش أنسخ'))}});
+// export
+const COLS=['الاسم','العنوان','التليفون','الموقع','فيسبوك','إنستجرام','واتساب','تيك توك','يوتيوب','X','لينكدإن','تليجرام','الإيميل','خط العرض','خط الطول','رابط OSM'];
+function rows(){return visible().map(r=>[r.name,r.addr,r.phones.join(' | '),r.web,r.soc.facebook,r.soc.instagram,r.soc.whatsapp,r.soc.tiktok,r.soc.youtube,r.soc.x,r.soc.linkedin,r.soc.telegram,r.email,r.lat,r.lon,r.osm].map(x=>x??''))}
+function dl(name,mime,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const fname=()=>`${META.typ}-${META.city}`.replace(/[^\p{L}\p{N}]+/gu,'-');
+$('#bCsv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv='\ufeff'+[COLS,...rows()].map(r=>r.map(q).join(',')).join('\r\n');dl(fname()+'.csv','text/csv;charset=utf-8',csv);toast('تم تنزيل CSV')};
+$('#bXls').onclick=()=>{const h='<html dir="rtl"><head><meta charset="utf-8"></head><body><table border="1"><tr>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr>'+rows().map(r=>'<tr>'+r.map(c=>`<td style="mso-number-format:'\\@'">${esc(c)}</td>`).join('')+'</tr>').join('')+'</table></body></html>';dl(fname()+'.xls','application/vnd.ms-excel',h);toast('تم تنزيل Excel')};
+// saved searches
+const SK='bf_saved';const getS=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return[]}};
+function drawSaved(){const s=getS();$('#savedT').style.display=s.length?'block':'none';$('#saved').innerHTML=s.map((x,i)=>`<span class="chip" data-i="${i}">${esc(x.t)} في ${esc(x.c)}<button data-del="${i}" aria-label="حذف">×</button></span>`).join('')}
+$('#saved').onclick=e=>{const s=getS();const d=e.target.closest('[data-del]');if(d){s.splice(+d.dataset.del,1);localStorage.setItem(SK,JSON.stringify(s));drawSaved();return}const c=e.target.closest('.chip');if(c){const x=s[+c.dataset.i];$('#type').value=x.t;$('#city').value=x.c;$('#f').requestSubmit()}};
+$('#bSave').onclick=()=>{const s=getS();if(!s.some(x=>x.t===META.typ&&x.c===META.city)){s.unshift({t:META.typ,c:META.city});localStorage.setItem(SK,JSON.stringify(s.slice(0,12)))}drawSaved();toast('اتحفظ البحث')};
+drawSaved();
+{const u=new URLSearchParams(location.search);if(u.get('type')&&u.get('city')){$('#type').value=u.get('type');$('#city').value=u.get('city');if(u.get('view')){VIEW=u.get('view');document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.v===VIEW))}setTimeout(()=>$('#f').requestSubmit(),100)}}
+</script>
+</body>
+</html>
